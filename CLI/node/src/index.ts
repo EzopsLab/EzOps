@@ -51,7 +51,35 @@ program
   });
 
 
-  
+  program
+  .command("run")
+  .description("Run a natural language instruction")
+  .argument("<instruction>", "Instruction to execute")
+  .action(async (instruction: string) => {
+    const payload = {
+      source: "cli",
+      type: "nlp",
+      instruction,
+    };
+
+    try {
+      const response = await axios.post(
+        "http://localhost:8000/execute",
+        payload
+      );
+
+      console.dir(response.data, { depth: null });
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        console.error("Error in run:", error.message);
+      } else {
+        console.error("Unknown error in run:", error);
+      }
+    }
+  });
+
+
+
 
 
 
