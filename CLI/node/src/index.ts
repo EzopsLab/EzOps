@@ -78,6 +78,40 @@ program
     }
   });
 
+program
+  .command("status")
+  .description("Get system status")
+  .action(async () => {
+    const payload = {
+      source: "cli",
+      type: "system",
+      command: "status",
+    };
+
+    try {
+      // const response = await axios.post(
+      //   "",
+      //   payload
+      // );
+
+      //const { status, last_command, timestamp } = response.data;
+
+      //console.log("System Status:", status);
+      //console.log("Last Command:", last_command);
+
+
+      console.log("System Status:", "ok");
+      console.log("Last Command:", "Blank for now");
+
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        console.error("Error fetching status:", error.message);
+      } else {
+        console.error("Unknown error fetching status:", error);
+      }
+    }
+  });
+
 
 
 
