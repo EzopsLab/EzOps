@@ -22,4 +22,39 @@ program
     }
   });
 
+program
+  .command("containerize")
+  .description("Containerize a backend service")
+  .requiredOption("--p <path>", "Path to backend directory")
+  .action(async (options) => {
+    const payload = {
+      source: "cli",
+      type: "structured",
+      command: "containerize",
+      path: options.path,
+    };
+
+    try {
+      const response = await axios.post(
+        "http://localhost:8000/execute",
+        payload
+      );
+
+      console.dir(response.data, { depth: null });
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        console.error("Error in containerize:", error.message);
+      } else {
+        console.error("Unknown error in containerize:", error);
+      }
+    }
+  });
+
+
+  
+
+
+
+
+
 program.parse(process.argv);
