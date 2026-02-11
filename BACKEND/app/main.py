@@ -1,23 +1,15 @@
-from fastapi import FastAPI,Request
+from fastapi import FastAPI, Request
+from app.core.orchestrator import orchestrate_command
 
 app = FastAPI()
 
-@app.get("/")
-def root():
-    return{"mesage":"Root endpoint"}
 
 @app.get("/ping")
 def ping():
-    return{"message":"hello from ping endpoint"}
+    return {"message": "hello from ping endpoint"}
+
 
 @app.post("/execute")
 async def execute(request: Request):
-    body = await request.json()
-
-    return{
-        "status":"recieved",
-        "message":"at execute endpoint",
-        "request":{
-            "body":body
-        }
-    }
+    data = await request.json()
+    return orchestrate_command(data)
