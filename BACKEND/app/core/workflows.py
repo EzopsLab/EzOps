@@ -59,7 +59,7 @@ def containerize_workflow(
 
         # Streaming generator
         def stream_process():
-            yield f"\n🚀 Building Docker image: {image_tag}\n\n"
+            yield f"\n Building Docker image: {image_tag}\n\n"
 
             build_process = subprocess.Popen(
                 ["docker", "build", "-t", image_tag, str(abs_path)],
@@ -74,14 +74,14 @@ def containerize_workflow(
             build_process.wait()
 
             if build_process.returncode != 0:
-                yield "\n❌ Docker build failed.\n"
+                yield "\n Docker build failed.\n"
                 return
 
-            yield f"\n✅ Build successful: {image_tag}\n"
+            yield f"\n Build successful: {image_tag}\n"
 
             # If push flag is enabled
             if push:
-                yield f"\n📦 Pushing image to Docker Hub: {image_tag}\n\n"
+                yield f"\n Pushing image to Docker Hub: {image_tag}\n\n"
 
                 push_process = subprocess.Popen(
                     ["docker", "push", image_tag],
@@ -96,7 +96,7 @@ def containerize_workflow(
                 push_process.wait()
 
                 if push_process.returncode != 0:
-                    yield "\n❌ Docker push failed. Are you logged in? (docker login)\n"
+                    yield "\n Docker push failed. Are you logged in? (docker login)\n"
                     return
 
                 yield f"\n🎉 Image pushed successfully: {image_tag}\n"
