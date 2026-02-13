@@ -5,7 +5,7 @@ from app.workflows.dockerfile_generator import generate_dockerfile
 from app.utils.docker_check import is_docker_installed, is_docker_running
 
 
-def containerize_workflow(path: str):
+def containerize_workflow(path: str, build: bool = False, tag: str = None, push: bool = False):
     try:
         abs_path = Path(path).resolve()
 
@@ -13,27 +13,6 @@ def containerize_workflow(path: str):
             return {
                 "status": "error",
                 "message": f"Path does not exist: {abs_path}"
-            }
-
-        # Check Docker installed
-        if not is_docker_installed():
-            return {
-                "status": "error",
-                "message": (
-                    "Docker is not installed.\n"
-                    "Please install Docker Desktop:\n"
-                    "https://www.docker.com/products/docker-desktop/"
-                )
-            }
-
-        # Check Docker running
-        if not is_docker_running():
-            return {
-                "status": "error",
-                "message": (
-                    "Docker is installed but not running.\n"
-                    "Please start Docker Desktop and try again."
-                )
             }
 
         project_type = detect_project_type(abs_path)
@@ -46,8 +25,33 @@ def containerize_workflow(path: str):
 
         dockerfile_path = generate_dockerfile(abs_path, project_type)
 
+        # If build flag not set → stop here
+        if not build:
+            return {
+                "status": "success",
+                "workflow": "containerize",
+                "project_type": project_type,
+                "dockerfile_created_at": str(dockerfile_path),
+                "message": "Dockerfile generated successfully (build skipped)"
+            }
+
+        # Check Docker installed
+        if not is_docker_installed():
+            return {
+                "status": "error",
+                "message": "Docker is not installed. Please install Docker Desktop."
+            }
+
+        if not is_docker_running():
+            return {
+                "status": "error",
+                "message": "Docker is installed but not running. Please start Docker Desktop."
+            }
+
+        image_tag = tag if tag else "devops-genie-app:latest"
+
         subprocess.run(
-            ["docker", "build", "-t", "devops-genie-app", str(abs_path)],
+            ["docker", "build", "-t", image_tag, str(abs_path)],
             check=True
         )
 
@@ -56,13 +60,14 @@ def containerize_workflow(path: str):
             "workflow": "containerize",
             "project_type": project_type,
             "dockerfile_created_at": str(dockerfile_path),
+            "image_tag": image_tag,
             "message": "Docker image built successfully"
         }
 
     except subprocess.CalledProcessError:
         return {
             "status": "error",
-            "message": "Docker build failed. Please check Docker logs."
+            "message": "Docker build failed."
         }
 
     except Exception as e:

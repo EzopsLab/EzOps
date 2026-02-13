@@ -11,7 +11,10 @@ def orchestrate_command(request_data: dict):
 
         if command == "containerize":
             path = request_data.get("path")
-            return containerize_workflow(path)
+            return containerize_workflow(path=path,
+                build=request_data.get("build", False),
+                tag=request_data.get("tag"),
+                push=request_data.get("push", False))
 
         return {
             "status": "error",

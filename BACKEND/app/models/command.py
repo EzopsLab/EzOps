@@ -5,6 +5,9 @@ from typing import Optional
 class CommandRequest(BaseModel):
     source: str
     type: str
-    command: Optional[str] = None
     instruction: Optional[str] = None
-    path: Optional[str] = None
+    command: Optional[str] = None
+    path: Optional[str] = "."
+    build: Optional[bool] = False
+    tag: Optional[str] = None
+    push: Optional[bool] = False
