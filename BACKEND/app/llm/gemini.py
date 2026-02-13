@@ -1,18 +1,18 @@
 import os
 from google import genai
+from app.llm.base import BaseLLM
 
 
-class GeminiLLM:
+class GeminiLLM(BaseLLM):
     def __init__(self):
         api_key = os.getenv("GEMINI_API_KEY")
+        model_name = os.getenv("LLM_MODEL", "gemini-2.5-flash")
 
         if not api_key:
             raise ValueError("GEMINI_API_KEY not found")
 
         self.client = genai.Client(api_key=api_key)
-
-        # Use stable flash model
-        self.model_name = "gemini-2.5-flash"
+        self.model_name = model_name
 
     def resolve(self, instruction: str) -> str:
         prompt = f"""

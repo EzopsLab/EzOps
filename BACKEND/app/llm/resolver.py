@@ -1,6 +1,6 @@
 import json
 import re
-from app.llm.gemini import GeminiLLM
+from app.llm.factory import get_llm
 
 
 def extract_json(text: str) -> str:
@@ -10,7 +10,7 @@ def extract_json(text: str) -> str:
 
 def resolve_intent(instruction: str) -> dict:
     try:
-        llm = GeminiLLM()
+        llm = get_llm()
 
         raw_response = llm.resolve(instruction)
 
