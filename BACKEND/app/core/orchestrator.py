@@ -1,4 +1,7 @@
 from app.core.workflows import containerize_workflow
+from app.llm.resolver import resolve_intent
+
+
 
 
 def orchestrate_command(request_data: dict):
@@ -21,11 +24,22 @@ def orchestrate_command(request_data: dict):
 
     # Natural language (mock)
     elif request_type == "nl":
+        instruction = request_data.get("instruction")
+
+        resolved = resolve_intent(instruction)
+
+        if resolved.get("type") == "structured":
+            return orchestrate_command({
+                "type": "structured",
+                "command": resolved.get("command"),
+                "path": resolved.get("path")
+            })
+
         return {
-            "status": "received",
-            "instruction": request_data.get("instruction"),
-            "message": "Natural language processing"
+            "status": "error",
+            "message": "Unable to resolve instruction"
         }
+
 
     # System commands
     elif request_type == "system":
