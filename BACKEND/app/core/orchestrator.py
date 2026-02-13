@@ -25,7 +25,11 @@ def orchestrate_command(request_data: dict):
         resolved = resolve_intent(instruction)
 
         if resolved.get("type") == "structured":
-            return orchestrate_command(resolved)
+            return orchestrate_command({
+                "type": "structured",
+                "command": resolved.get("command"),
+                "path": request_data.get("path", ".")  # default current folder
+            })
 
         return {
             "status": "error",

@@ -15,22 +15,20 @@ class GeminiLLM(BaseLLM):
         self.model_name = model_name
 
     def resolve(self, instruction: str) -> str:
-        prompt = f"""
-You are a DevOps assistant.
+        prompt = f"""You are a DevOps assistant.
 
 Convert this instruction into strict JSON format:
 
 {{
   "type": "structured",
-  "command": "containerize",
-  "path": "./backend"
+  "command": "containerize"
 }}
 
-Instruction:
-"{instruction}"
-
+Do NOT include path.
+Do NOT include explanation.
 Return ONLY valid JSON.
-"""
+
+Instruction: {instruction}"""
 
         response = self.client.models.generate_content(
             model=self.model_name,
