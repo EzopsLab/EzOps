@@ -1,19 +1,18 @@
-from fastapi import FastAPI, Request
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+from fastapi import FastAPI
 from app.core.orchestrator import orchestrate_command
 from app.models.command import CommandRequest
 
-app = FastAPI()
+env_path = Path(__file__).resolve().parent.parent / ".env"
+load_dotenv(dotenv_path=env_path)
 
+app = FastAPI()
 
 @app.get("/ping")
 def ping():
     return {"message": "hello from ping endpoint"}
-
-
-# @app.post("/execute")
-# async def execute(request: Request):
-#     data = await request.json()
-#     return orchestrate_command(data)
 
 
 @app.post("/execute")
