@@ -48,7 +48,10 @@ def containerize_workflow(path: str, build: bool = False, tag: str = None, push:
                 "message": "Docker is installed but not running. Please start Docker Desktop."
             }
 
-        image_tag = tag if tag else "devops-genie-app:latest"
+        if tag:
+            image_tag = tag
+        else:
+            image_tag = 'devops-genie-image:latest' 
 
         subprocess.run(
             ["docker", "build", "-t", image_tag, str(abs_path)],
