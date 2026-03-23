@@ -1,28 +1,43 @@
 {
-  "name": "node",
+  "name": "ezops-cli",
   "version": "1.0.0",
+  "type": "module",
   "main": "index.js",
   "bin": {
-    "devopsgenie": "./dist/index.js"
+    "ezops": "./dist/index.js",
+    "ez": "./dist/index.js"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "be" : "npx tsc && node dist/index.js"
+    "build": "tsc",
+    "be": "npx tsc && node dist/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "EzOps CLI – AI-Powered DevOps Automation",
   "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
     "@types/node": "^25.2.2",
+    "@vitest/coverage-v8": "^1.6.1",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^1.6.1"
   },
   "dependencies": {
     "@types/axios": "^0.9.36",
     "axios": "^1.13.5",
-    "commander": "^14.0.3"
+    "chalk": "^5.6.2",
+    "cli-table3": "^0.6.5",
+    "commander": "^14.0.3",
+    "crypto": "^1.0.1",
+    "fs-extra": "^11.3.3",
+    "inquirer": "^13.3.2",
+    "keytar": "^7.9.0",
+    "ora": "^9.3.0",
+    "os": "^0.1.2",
+    "path": "^0.12.7"
   }
-  
-
 }

@@ -1,122 +1,105 @@
-#!/usr/bin/env node
+#!/usr/bin/env -S node --no-warnings=ExperimentalWarning
 
-import {Command} from "commander"
-import axios from "axios";
+import { Command } from "commander";
+import chalk from "chalk";
+import { initCommand } from "./commands/init.js";
+import { containerizeCommand } from "./commands/containerize.js";
+import { checkupCommand } from "./commands/checkup.js";
+import { showConfig, removeConfig } from "./commands/config.js";
+import { askCommand } from "./commands/ask.js";
+import pkg from "../package.json" with { type: "json" };
 
 const program = new Command();
 
-program
-  .name("devopsgenie")
-  .description("DevOps Genie CLI")
-  .version("0.1.0");
+// --------------------------- GLOBAL ERROR HANDLING ---------------------------
+
+process.on("unhandledRejection", (err: any) => {
+  console.error(chalk.red("Unexpected Error:"), err?.message || err);
+  process.exit(1);
+});
+
+// --------------------------- BASIC INFO ---------------------------
 
 program
-  .command("ping")
-  .description("Check backend connection")
-  .action(async () => {
-    try {
-      const response = await axios.get("http://localhost:8000/ping");
-      console.log("Backend says:", response.data);
-    } catch (error) {
-      console.error("Failed to connect to backend");
-    }
-  });
+  .name("ezops")
+  .description(
+    chalk.bold.cyan(
+      " EzOps — AI-Powered DevOps Automation CLI"
+    )
+  )
+  .version(pkg.version, "-v, --version", "Show CLI version")
+  .helpOption("-h, --help", "Show help information");
+
+program.showHelpAfterError();
+program.showSuggestionAfterError();
+
+// --------------------------- CORE COMMANDS ---------------------------
 
 program
-  .command("containerize")
-  .description("Containerize a backend service")
-  .requiredOption("--p <path>", "Path to backend directory")
-  .action(async (options) => {
-    const payload = {
-      source: "cli",
-      type: "structured",
-      command: "containerize",
-      path: options.path,
-    };
-
-    try {
-      const response = await axios.post(
-        "http://localhost:8000/execute",
-        payload
-      );
-
-      console.dir(response.data, { depth: null });
-    } catch (error: unknown) {
-      if (error instanceof Error) {
-        console.error("Error in containerize:", error.message);
-      } else {
-        console.error("Unknown error in containerize:", error);
-      }
-    }
-  });
-
-
-  program
-  .command("run")
-  .description("Run a natural language instruction")
-  .argument("<instruction>", "Instruction to execute")
-  .action(async (instruction: string) => {
-    const payload = {
-      source: "cli",
-      type: "nlp",
-      instruction,
-    };
-
-    try {
-      const response = await axios.post(
-        "http://localhost:8000/execute",
-        payload
-      );
-
-      console.dir(response.data, { depth: null });
-    } catch (error: unknown) {
-      if (error instanceof Error) {
-        console.error("Error in run:", error.message);
-      } else {
-        console.error("Unknown error in run:", error);
-      }
-    }
-  });
+  .command("init")
+  .description("Initialize EzOps & register device")
+  .action(initCommand);
 
 program
-  .command("status")
-  .description("Get system status")
-  .action(async () => {
-    const payload = {
-      source: "cli",
-      type: "system",
-      command: "status",
-    };
+  .command("containerize [path]")
+  .description("Generate Dockerfile & optionally build image")
+  .option("--build", "Build Docker image")
+  .option("--tag <tag>", "Specify image tag")
+  .option("--out <dir>", "Output directory for generated files")
+  .option("--force", "Overwrite existing Dockerfile without prompting")
+  .action(containerizeCommand);
+  
+program
+  .command("checkup")
+  .description("Run full system diagnostics")
+  .action(checkupCommand);
 
-    try {
-      // const response = await axios.post(
-      //   "",
-      //   payload
-      // );
+program
+  .command("ask <instruction>")
+  .description("Execute natural language DevOps instruction")
+  .action(askCommand);
 
-      //const { status, last_command, timestamp } = response.data;
+// --------------------------- CONFIG GROUP ---------------------------
 
-      //console.log("System Status:", status);
-      //console.log("Last Command:", last_command);
+const config = program
+  .command("config")
+  .description("Manage configuration");
 
+config
+  .command("show")
+  .description("Show current configuration")
+  .action(showConfig);
 
-      console.log("System Status:", "ok");
-      console.log("Last Command:", "Blank for now");
+config
+  .command("remove")
+  .description("Remove stored configuration & secrets")
+  .action(removeConfig);
 
-    } catch (error: unknown) {
-      if (error instanceof Error) {
-        console.error("Error fetching status:", error.message);
-      } else {
-        console.error("Unknown error fetching status:", error);
-      }
-    }
-  });
+// --------------------------- HELP CUSTOMIZATION ---------------------------
 
+program.configureHelp({
+  sortSubcommands: true,
+  subcommandTerm: (cmd) => cmd.name(),
+});
 
+program.addHelpText(
+  "after",
+  `
 
+${chalk.bold("Examples:")}
 
+  ${chalk.gray("ezops init")}
+  ${chalk.gray("ezops containerize . --build")}
+  ${chalk.gray("ezops ask 'containerize this project'")}
+  ${chalk.gray("ezops config show")}
+  ${chalk.gray("ezops checkup")}
 
+${chalk.bold("Documentation:")}
+  https://your-docs-url.com
 
+`
+);
 
+// --------------------------- START CLI ---------------------------
 
 program.parse(process.argv);
